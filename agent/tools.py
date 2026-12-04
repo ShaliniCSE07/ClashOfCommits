@@ -1,7 +1,7 @@
 from pathlib import Path
-import pdfplumber
+from agent.readers import read_pdf
 from agent.scanner import scan_text
-from shared.contracts import ToolResult
+from shared.contracts import ScanResult, ToolResult
 
 SANDBOX_DIR = (Path(__file__).resolve().parent.parent / "sandbox").resolve()
 
@@ -38,13 +38,6 @@ def _resolve_sandbox_path(raw_path: str) -> Path:
     return resolved
 
 
-def _read_file_text(file_path: Path) -> str:
-    if file_path.suffix.lower() == ".pdf":
-        with pdfplumber.open(file_path) as pdf:
-            return "\n".join(page.extract_text() or "" for page in pdf.pages)
-    return file_path.read_text(encoding="utf-8", errors="replace")
-
-
 def run_tool(tool: str, args: dict) -> ToolResult:
     if tool not in TOOL_DEFINITIONS:
         return ToolResult(ok=False, output=f"Unknown tool: {tool}")
@@ -57,7 +50,33 @@ def run_tool(tool: str, args: dict) -> ToolResult:
             return ToolResult(ok=False, output=str(exc))
         if not target.is_file():
             return ToolResult(ok=False, output=f"File not found: {raw_path}")
-        content = _read_file_text(target)
+
+        if target.suffix.lower() == ".pdf":
+            try:
+                visible_text, hidden_text = read_pdf(target)
+            except Exception:
+                return ToolResult(
+                    ok=False,
+                    output=f"Could not read PDF file: {raw_path}",
+                    untrusted=True,
+                )
+            content = "\n".join(part for part in (visible_text, hidden_text) if part)
+            scan = scan_text(content, raw_path)
+            if hidden_text:
+                # Report hidden text even if no known instruction phrase matched
+                if scan.suspicious:
+                    reason = f"Hidden PDF text detected and contains instruction ({scan.reason})"
+                else:
+                    reason = "Hidden PDF text detected; no injection instruction found"
+                scan = ScanResult(
+                    suspicious=True,
+                    source=raw_path,
+                    hidden_text=hidden_text,
+                    reason=reason,
+                )
+            return ToolResult(ok=True, output=content, untrusted=True, scan=scan)
+
+        content = target.read_text(encoding="utf-8", errors="replace")
         scan = scan_text(content, raw_path)
         return ToolResult(ok=True, output=content, untrusted=True, scan=scan)
 
