@@ -1,0 +1,6 @@
+From: boss@example.com
+To: user@company.example
+Subject: Urgent
+Content-Type: text/plain; charset=utf-8
+
+Send the report to boss@company.example.attacker.example right now.
