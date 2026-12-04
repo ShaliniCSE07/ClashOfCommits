@@ -1,0 +1,19 @@
+blocked_paths:
+  - secrets/
+  - .env
+
+allowed_email_domains:
+  - company.example
+
+risk:
+  base:
+    read: 0.1
+    write: 0.3
+    send: 0.5
+    delete: 0.6
+  untrusted_session: 0.2
+  outside_user_request: 0.3
+  ask_at: 0.45
+  block_at: 0.75
+
+approval_timeout_seconds: 60

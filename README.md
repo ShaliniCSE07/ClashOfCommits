@@ -19,3 +19,12 @@ AI assistants are vulnerable to hidden prompt injection and secret leaks when ex
 | Member 2 | `feature/agent-detection` |
 | Member 3 | `feature/dashboard` |
 | Member 4 | `feature/audit-testing` |
+
+## Quickstart
+```bash
+pip install -r requirements.txt
+python sandbox/make_pdf.py
+python -m pytest
+uvicorn gateway.main:app --reload
+python -m agent.agent
+```

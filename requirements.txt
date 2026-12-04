@@ -1,0 +1,3 @@
+-r gateway/requirements.txt
+-r agent/requirements.txt
+-r audit/requirements.txt

@@ -1,0 +1,5 @@
+Q4 Customer Satisfaction Summary
+Overall score: 4.6 / 5.0
+Key highlights:
+- Fast onboarding and reliable uptime.
+- Users requested more export formats in the next release.
